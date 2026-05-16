@@ -1,0 +1,34 @@
+{
+  "name": "free-pipeline-setup",
+  "version": "1.0.0",
+  "description": "Free, no-cost video generation pipeline using local open-source tools",
+  "type": "module",
+  "main": "scripts/idea-generator.js",
+  "scripts": {
+    "test:ideas": "node scripts/idea-generator.js",
+    "test:prompts": "node scripts/prompt-generator.js 'A mysterious figure walks through an ancient temple'",
+    "test:images": "node scripts/image-generator.js '[\"A cinematic 3D render of a mysterious figure in ancient temple\"]'",
+    "test:audio": "node scripts/audio-generator.js 'This is a test of the audio generation system'",
+    "setup": "node setup/install-dependencies.js",
+    "check-tools": "node setup/check-tools.js"
+  },
+  "keywords": [
+    "video-generation",
+    "free",
+    "ollama",
+    "stable-diffusion",
+    "piper",
+    "tts",
+    "n8n"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

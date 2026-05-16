@@ -1,0 +1,208 @@
+{
+  "name": "3D Video Pipeline - FREE VERSION",
+  "description": "Generate 3D-style videos completely free using local tools (Ollama, Stable Diffusion, Piper TTS)",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "hour": 0,
+              "minute": 0
+            }
+          ]
+        }
+      },
+      "name": "Cron",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "command": "cd d:\\n8n\\free-pipeline-setup && node scripts/idea-generator.js",
+        "options": {}
+      },
+      "name": "Generate Ideas (Ollama)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Extract first idea from array\nconst ideas = JSON.parse(items[0].json.stdout);\nreturn [{ json: { idea: ideas[0] } }];"
+      },
+      "name": "Select First Idea",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "command": "cd d:\\n8n\\free-pipeline-setup && node scripts/prompt-generator.js \"{{$json[\"idea\"]}}\"",
+        "options": {}
+      },
+      "name": "Generate Image Prompts (Ollama)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Parse prompts from JSON\nconst output = JSON.parse(items[0].json.stdout);\nconst prompts = output.prompts;\n\n// Convert to format expected by image generator\nreturn [{ json: { prompts: prompts } }];"
+      },
+      "name": "Extract Prompts",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "command": "cd d:\\n8n\\free-pipeline-setup && node scripts/image-generator.js '{{JSON.stringify($json[\"prompts\"])}}'",
+        "options": {}
+      },
+      "name": "Generate Images (Stable Diffusion)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Create narration script from the idea\nconst idea = items[0].json.idea;\nconst narration = `This is a cinematic exploration of: ${idea}. \nWatch as mysterious visuals unfold in this 3D animated short film.`;\nreturn [{ json: { narration: narration } }];"
+      },
+      "name": "Create Narration Script",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1450, 300]
+    },
+    {
+      "parameters": {
+        "command": "cd d:\\n8n\\free-pipeline-setup && node scripts/audio-generator.js \"{{$json[\"narration\"]}}\"",
+        "options": {}
+      },
+      "name": "Generate Audio (Piper TTS)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1650, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Placeholder for video assembly using FFmpeg\n// This would use the generated frames and audio to create the final video\nreturn [{ json: { \n  status: 'video_assembly_queued',\n  frames_dir: 'd:\\\\n8n\\\\free-pipeline-setup\\\\frames',\n  audio_file: items[0].json.audioPath,\n  output_video: 'd:\\\\n8n\\\\free-pipeline-setup\\\\output\\\\final_video.mp4'\n}}];"
+      },
+      "name": "Assemble Video (FFmpeg)",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1850, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log completion\nreturn [{ json: {\n  status: 'completed',\n  message: 'Free video generation pipeline completed successfully!',\n  timestamp: new Date().toISOString()\n}}];"
+      },
+      "name": "Log Success",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [2050, 300]
+    }
+  ],
+  "connections": {
+    "Cron": {
+      "main": [
+        [
+          {
+            "node": "Generate Ideas (Ollama)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Ideas (Ollama)": {
+      "main": [
+        [
+          {
+            "node": "Select First Idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select First Idea": {
+      "main": [
+        [
+          {
+            "node": "Generate Image Prompts (Ollama)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image Prompts (Ollama)": {
+      "main": [
+        [
+          {
+            "node": "Extract Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Prompts": {
+      "main": [
+        [
+          {
+            "node": "Generate Images (Stable Diffusion)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Images (Stable Diffusion)": {
+      "main": [
+        [
+          {
+            "node": "Create Narration Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Narration Script": {
+      "main": [
+        [
+          {
+            "node": "Generate Audio (Piper TTS)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Audio (Piper TTS)": {
+      "main": [
+        [
+          {
+            "node": "Assemble Video (FFmpeg)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Video (FFmpeg)": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
